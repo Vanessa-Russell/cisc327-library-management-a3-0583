@@ -27,7 +27,7 @@ jobs:
       # This step ensures your database file and schema exist before tests run.
       # You may need to adjust the command if your database setup is in a different file or function.
       run: |
-        python -c 'import database; database.create_schema()'
+        python -c 'import database; database.init_database()'
         
     - name: Run tests
       run: |
