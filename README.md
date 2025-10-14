@@ -1,3 +1,4 @@
+
 # Library Management System - Flask Web Application with SQLite
 
 ## Overview
@@ -49,3 +50,4 @@ See [`student_instructions.md`](student_instructions.md) for complete assignment
 - [Python Blueprint](https://flask.palletsprojects.com/en/stable/blueprints)
 
 
+# cisc327-library-management-a2-0583
