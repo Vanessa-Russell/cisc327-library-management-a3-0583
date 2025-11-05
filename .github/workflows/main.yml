@@ -12,25 +12,21 @@ jobs:
     steps:
     - uses: actions/checkout@v4
 
-    - name: Set up Python 3.x
+    - name: Set up Python 3.9
       uses: actions/setup-python@v5
       with:
-        python-version: '3.x'
+        python-version: '3.9'
 
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        # Install pytest and any other required packages (e.g., if you use Flask)
-        pip install pytest 
-        
-    - name: Initialize Database for Testing (Optional but Recommended)
-      # This step ensures your database file and schema exist before tests run.
-      # You may need to adjust the command if your database setup is in a different file or function.
+        pip install -r requirements.txt
+
+    - name: Initialize Database for Testing
       run: |
-        python -c 'import database; database.init_database()'
-        
+        python -c "import database; database.init_database()"
+
     - name: Run tests
       run: |
-        # FIX: Export project root to PYTHONPATH so 'import library_service' succeeds
         export PYTHONPATH=$PYTHONPATH:.
-        pytest
+        pytest tests/
