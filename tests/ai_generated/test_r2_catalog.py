@@ -1,7 +1,7 @@
 # Tests for R2: Book Catalog Display. These tests use search_books_in_catalog as the
 # display proxy, verifying the structure and content of returned book records.
 
-import library_service
+from services import library_service
 import database
 
 def test_r2_catalog_display_after_addition():
@@ -31,3 +31,10 @@ def test_r2_catalog_display_invalid_search_type():
     
     results = library_service.search_books_in_catalog("Valid Book", "genre")
     assert results == []
+
+
+
+
+
+
+    

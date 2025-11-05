@@ -1,7 +1,7 @@
 # Tests for R1: Add Book To Catalog. These cases verify successful addition and ensure
 # strict failure for duplicate ISBNs and invalid inputs, checking the (bool, str) return.
 
-import library_service
+from services import library_service
 import database
 
 def test_r1_add_book_duplicate_isbn_fails():
@@ -29,3 +29,9 @@ def test_r1_add_book_invalid_copies():
     success, message = library_service.add_book_to_catalog("Zero Stock", "Z. Author", isbn, 0)
     assert success is False
     assert "copies" in message.lower()
+
+
+
+
+
+    

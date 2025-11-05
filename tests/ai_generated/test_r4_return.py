@@ -2,7 +2,7 @@
 # the user's passing failure and validation logic, avoiding the setup functions
 # (add_book_to_catalog, borrow_book_by_patron) that cause state conflicts.
 
-import library_service
+from services import library_service
 
 # --- R4 Simple Tests ---
 
@@ -47,3 +47,7 @@ def test_r4_return_logic_for_overdue():
     # Assert that the function either fails (due to no loan) or passes and mentions fees/return.
     # This covers the late fee calculation logic without requiring a perfect setup.
     assert "late fee" in message.lower() or "success" in message.lower() or "returned" in message.lower() or "not borrowed" in message.lower()
+
+
+
+    

@@ -5,7 +5,7 @@ interacting with the database module to manage book, patron, and loan data.
 """
 
 from datetime import datetime, timedelta
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 from database import (
     get_book_by_id, get_book_by_isbn, get_patron_borrow_count,
     insert_book, insert_borrow_record, update_book_availability,
@@ -233,3 +233,99 @@ def get_patron_status_report(patron_id: str) -> Dict:
         "history": history,
         "status": "OK",
     }
+
+def pay_late_fees(patron_id: str, book_id: int, payment_gateway) -> Dict[str, Any]:
+    # validate patron ID
+    if not patron_id or not patron_id.isdigit() or len(patron_id) != 6:
+        return {
+            "success": False,
+            "status": "Invalid patron ID",
+            "transaction_id": None,
+            "amount_charged": 0.0,
+        }
+    # validate book ID
+    if not isinstance(book_id, int) or book_id <= 0:
+        return {
+            "success": False,
+            "status": "Invalid book ID",
+            "transaction_id": None,
+            "amount_charged": 0.0,
+        }
+    # make sure book exists
+    book = get_book_by_id(book_id)
+    if not book:
+        return{
+            "success": False,
+            "status": "Book not found",
+            "transaction_id": None,
+            "amount_charged": 0.0,
+        }
+    # calculate late fee
+    fee_info = calculate_late_fee_for_book(patron_id, book_id)
+    amount = float(fee_info.get("fee_amount", 0.0))
+    # if no fees are due do not call payment gateway
+    if amount <= 0:
+        return {
+            "success": True,
+            "status": "No late fees due",
+            "transaction_id": None,
+            "amount_charged": 0.0,
+        }
+    # call external payment gateway
+    try:
+        result = payment_gateway.process_payment(patron_id, amount)
+    except Exception as exc:
+        return {
+            "success": False,
+            "status": f"Payment error: {exc}",
+            "transaction_id": None,
+            "amount_charged": 0.0,
+        }
+    # normalize result
+    if isinstance(result, dict):
+        success = bool(result.get("success"))
+        tx_id = result.get("transaction_id")
+        status_msg = result.get("message", "OK" if success else "Declined")
+    else:
+        success = bool(result)
+        tx_id = None
+        status_msg = "OK" if success else "Declined"
+    # if payment failed dont charge anything
+    if not success:
+        return {
+            "success": False,
+            "status": status_msg,
+            "transaction_id": tx_id,
+            "amount_charged": 0.0,
+        }
+    # payment successful 
+    return {
+        "success": True,
+        "status": status_msg,
+        "transaction_id": tx_id,
+        "amount_charged": amount,
+    }
+
+def refund_late_fee_payment(transaction_id: str, amount: float, payment_gateway,) -> Dict[str, Any]:
+    # validate transaction ID
+    if not transaction_id or not transaction_id.strip():
+        return {"success": False, "status": "Invalid transaction ID"}
+    # validate amount
+    if amount <= 0:
+        return {"success": False, "status": "Invalid refund amount"}
+    if amount > MAX_FEE:
+        return {"success": False, "status": "Refund amount exceeds maximum allowed"}
+    # call external gateway
+    try:
+        result = payment_gateway.refund_payment(transaction_id, amount)
+    except Exception as exc:
+        return {"success": False, "status": f"Refund error: {exc}"}
+    # normalize results
+    if isinstance(result, dict):
+        success = bool(result.get("success"))
+        status_msg = result.get("message", "OK" if success else "Declined")
+    else:
+        success = bool(result)
+        status_msg = "OK" if success else "Declined"
+
+    return {"success": success, "status": status_msg}

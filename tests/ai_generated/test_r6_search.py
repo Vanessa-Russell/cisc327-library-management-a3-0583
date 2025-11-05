@@ -1,7 +1,7 @@
 # Tests for R6: Book Search Functionality. These cases verify all valid search types
 # (title, author, ISBN) and ensure that invalid queries return an empty list.
 
-import library_service
+from services import library_service
 import database
 
 def test_r6_search_by_author_multiple_matches():
@@ -41,3 +41,6 @@ def test_r6_search_invalid_type_returns_empty_list():
     
     results = library_service.search_books_in_catalog("Book", "genre")
     assert results == []
+
+
+    

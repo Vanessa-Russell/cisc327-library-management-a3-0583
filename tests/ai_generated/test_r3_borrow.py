@@ -1,7 +1,7 @@
 # Tests for R3: Book Borrowing Interface. These cover successful borrowing and failures
 # due to availability, book/patron ID issues, and the 6-digit patron format rule.
 
-import library_service
+from services import library_service
 import database
 
 def test_r3_borrow_failure_not_available():
@@ -37,3 +37,5 @@ def test_r3_borrow_failure_book_not_found():
     success, message = library_service.borrow_book_by_patron(patron_id, non_existent_book_id)
     assert success is False
     assert "book not found" in message.lower()
+
+    

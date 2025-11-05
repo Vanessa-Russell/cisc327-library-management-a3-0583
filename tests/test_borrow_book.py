@@ -1,5 +1,7 @@
 import pytest
-from library_service import (
+import database
+import services.library_service as library_service
+from services.library_service import (
     borrow_book_by_patron
     )
 
